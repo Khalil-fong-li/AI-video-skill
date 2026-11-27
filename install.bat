@@ -1,30 +1,36 @@
 @echo off
 rem ============================================================
-rem  video-clip-cut skill 一键安装（Windows）
-rem  双击运行即可把本技能安装到 WorkBuddy 用户技能目录：
-rem  %USERPROFILE%\.workbuddy\skills\video-clip-cut
-rem  安装后重启 WorkBuddy 会话即可通过 "剪切片/精剪" 等指令触发。
+rem  video-clip-cut  -  installer (Windows)
+rem  Detects every agent skill folder on this machine and
+rem  installs the skill into all of them. Double-click to run.
 rem ============================================================
 setlocal
-set DEST=%USERPROFILE%\.workbuddy\skills\video-clip-cut
 set SRC=%~dp0
 
-echo Installing video-clip-cut skill ...
+echo ============================================
+echo   video-clip-cut installer
 echo   From: %SRC%
-echo   To  : %DEST%
+echo ============================================
 echo.
 
-if not exist "%USERPROFILE%\.workbuddy\skills" mkdir "%USERPROFILE%\.workbuddy\skills"
+where python >nul 2>nul
+if errorlevel 1 goto NOPY
 
+python "%SRC%install.py"
+echo.
+pause
+exit /b 0
+
+:NOPY
+echo Python not found in PATH. Falling back to shared folder.
+set DEST=%USERPROFILE%\.agents\skills\video-clip-cut
+if not exist "%USERPROFILE%\.agents\skills" mkdir "%USERPROFILE%\.agents\skills"
 xcopy /E /I /Y "%SRC%" "%DEST%\" >nul
 if errorlevel 1 (
   echo [ERROR] Install failed.
   pause
   exit /b 1
 )
-
-echo [OK] Installed. Files:
-dir /b "%DEST%"
-echo.
-echo Restart WorkBuddy session to load the skill.
+echo [OK] Installed to %DEST%
+echo Restart your agent session to load the skill.
 pause

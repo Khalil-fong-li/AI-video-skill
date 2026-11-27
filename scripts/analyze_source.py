@@ -54,12 +54,15 @@ def probe(src):
     info["streams"] = streams
     return info
 
-def scan_jumps(src, start, end, thresh=40.0):
+def scan_jumps(src, start, end, thresh=40.0, fps=None):
     """逐帧差扫描定位镜头跳变/画面切换（切点定位精度=1帧）。
 
     解码 160x90 缩略帧流，计算相邻帧平均绝对差；diff > thresh 视为跳变。
+    fps 不传时自动探测（rawvideo 全量解码，返回时刻 = start + 帧号/帧率）。
     返回跳变时刻列表（秒）。用于确认切点是否干净、找分屏/镜头切换。
     """
+    if fps is None:
+        fps = probe(src)["streams"][0].get("fps") or 30.0
     W, H = 160, 90
     cmd = [FF, "-v", "error", "-ss", str(start), "-to", str(end), "-i", src,
            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-"]
@@ -76,7 +79,7 @@ def scan_jumps(src, start, end, thresh=40.0):
         cur = np.frombuffer(frames[i], dtype=np.uint8).astype(int)
         diff = float(np.abs(cur - prev).mean())
         if diff > thresh:
-            jumps.append(round(start + i, 3))  # 跳变发生在第 i 帧处
+            jumps.append(round(start + i / fps, 3))  # 跳变发生在第 i 帧处
         prev = cur
     return jumps
 
