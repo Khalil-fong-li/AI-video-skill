@@ -58,7 +58,8 @@ def copy_skill(dest_parent, overwrite=True):
         shutil.rmtree(dest, ignore_errors=True)
     os.makedirs(dest_parent, exist_ok=True)
     shutil.copytree(SKILL_DIR, dest, ignore=shutil.ignore_patterns(
-        "install.py", "install.bat", "install.sh", "__pycache__", "*.pyc"))
+        "install.py", "install.bat", "install.sh", "__pycache__", "*.pyc",
+        ".git", ".github", "node_modules", ".DS_Store", "Thumbs.db"))
     return dest, True
 
 
